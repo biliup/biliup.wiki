@@ -1,9 +1,14 @@
+本教程来自于[@Heporis](https://github.com/Heporis)
+
 在旧手机上录制直播，并调用硬件编码器压制弹幕
 
 安装之前需要注意：
+
 安卓版本大于等于7
+
 termux和安卓10的兼容性和解决办法：
 https://github.com/termux/termux-packages/wiki/Termux-and-Android-10
+
 某些安卓版本的杀后台和解决办法：
 https://github.com/agnostic-apollo/Android-Docs/blob/master/en/docs/apps/processes/phantom-cached-and-empty-processes.md
 各厂商的系统不一样，请自行测试处理。我在安卓13上没遇到杀后台的情况。
