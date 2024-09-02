@@ -1,4 +1,4 @@
-## 注意事项
+### 注意事项
 
 - 安卓版本大于等于 7
 - Termux 和安卓 10 的兼容性和解决办法：[参考链接](https://github.com/termux/termux-packages/wiki/Termux-and-Android-10)
