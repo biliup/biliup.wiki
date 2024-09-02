@@ -1,8 +1,4 @@
-本教程来自于[@Heporis](https://github.com/Heporis)
-
-## 使用旧手机录制直播，并调用硬件编码器压制弹幕
-
-### 开始前注意事项
+## 注意事项
 
 - 安卓版本大于等于 7
 - Termux 和安卓 10 的兼容性和解决办法：[参考链接](https://github.com/termux/termux-packages/wiki/Termux-and-Android-10)
@@ -83,7 +79,7 @@
     - 需保证 GitHub 的连接速度，否则需要很长时间。
     - quickjs 为录制斗鱼平台必需的js解释器。
 
-### 设置 biliup 自启动（Termux-services）
+### 设置 biliup 自启动
 
 1. 创建一个自启动服务，命名为 biliup：
     ```
@@ -119,94 +115,29 @@
         ```
 5. 自行在 webui 中配置 biliup。
 
-### 分段后处理中的视频压制
+### 在分段后处理中压制弹幕
+参见[弹幕压制](https://github.com/biliup/biliup/wiki/%E5%BC%B9%E5%B9%95%E5%8E%8B%E5%88%B6)
+### 安卓系统休眠问题
+* 安卓系统会在锁屏并且无网络活动后一段时间进入休眠，AP处理器关闭，导致无法执行部分任务。
 
-- 下面是一个简单的分段后处理中压制弹幕的 python 脚本示例，保存到 Termux 的 ~ 目录，赋予可执行权限。
-    - 使用到 [DanmakuFactory](https://github.com/hihkm/DanmakuFactory)，自行下载或编译，复制到脚本同目录，并赋予可执行权限。
-    - 弹幕样式设置，请查看 DanmakuFactory 官方文档。
-    - 非 Termux 使用，请自行设置合适的 -hwaccel 参数(或者直接使用 auto )和 h264 编码器。
-        ```
-        ffmpeg -hwaccels                   # 查看硬件加速器
-        ffmpeg -codecs | grep h264         # 查看 h264 编解码器(linux)
-        ffmpeg -codecs | findstr h264      # 查看 h264 编解码器(windows)
-        ```
-    - Windows 中建议使用 d3d11va，如果不在乎 cpu 的使用率，可以使用 opencl 或 vulkan 硬件加速，速度会更快一些。
-    - 测试骁龙 865 使用脚本中的参数压制 1080p 视频的速度可达 2x。
-    - 注意源视频文件的扩展名以防止文件覆盖。
-    ```python
-    import os
-    import sys
-    import glob
-    import shutil
-    import subprocess
+  具体表现为：
 
-    def main():
-        # 读取标准输入的内容
-        video = sys.stdin.readline().strip()
-        xml = sys.stdin.readline().strip()
+  主播下播后(网络活动停止)，系统会进入休眠，未完成的分段后处理任务需要非常久才执行完毕；
 
-        mp4 = os.path.splitext(video)[0] + '.mp4'
-        # 避免 Windows 中绝对路径的转义问题
-        ass = os.path.splitext(os.path.basename(xml))[0] + '.ass'
+  如果设置了上传延迟，实际的延迟远大于设置的延迟。
+* 启用 Termux 的 wakelock 阻止系统进入休眠。
+  * 不在乎电量可以一直开启。
+  * 在脚本中加入 wakelock 开关命令节省电量。
 
-        # 查找当前文件夹 DanmakuFactory 可执行文件
-        danmaku_file = None
-        for file in glob.glob(os.path.join(os.getcwd(), 'DanmakuFactory*')):
-            if os.path.isfile(file):
-                danmaku_file = file
-                break
+    上述弹幕压制脚本内置 wakelock 启用关闭命令。
 
-        with open(xml, 'r', encoding='utf-8') as xml_file:
-            xml_line_count = sum(1 for _ in xml_file)
+    添加下载后处理脚本，防止上传延迟过程中系统休眠。
 
-        if xml_line_count < 5:
-            execute_command(f'ffmpeg -i {video} -c copy -v quiet -y {mp4}')
-        else:
-            execute_command(f'{danmaku_file} -i {xml} -o {ass} -S 50 -O 230 --ignore-warnings')
-            execute_command(f'ffmpeg -hwaccel mediacodec -i {video} -vf ass={ass} -c:v h264_mediacodec -c:a copy -crf 15 -b:v 15M -profile:v high -v quiet -y {mp4}')
-            os.remove(ass)
-
-        # 移动文件到备份目录
-        backup_dir = os.path.join(os.getcwd(), 'backup')
-        os.makedirs(backup_dir, exist_ok=True)  # 确保备份目录存在
-        shutil.move(video, backup_dir)
-        shutil.move(xml, backup_dir)
-
-    def execute_command(command):
-        try:
-            subprocess.run(command, shell=True, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        except subprocess.CalledProcessError as e:
-            print(f"Error executing command: {e}")
-            sys.exit(1)
-
-    if __name__ == "__main__":
-        main()
     ```
-- bash 脚本示例：
-    ```bash
     #!/bin/bash
-
-    # 从标准输入读取数据
-    read input_video
-    read input_XML
-
-    # 提取视频文件的文件名（不带扩展名）
-    filename=$(basename "$input_video")
-    video_name="${filename%.*}"
-
-    # 判断 XML 文件的行数
-    xml_line_count=$(wc -l < "$input_XML")
-
-    if [ "$xml_line_count" -lt 5 ]; then
-        ffmpeg -i "$input_video" -c copy -v quiet -y "$video_name.mp4"
-    else
-        ./DanmakuFactory -i "$input_XML" -o "$video_name.ass" -S 50 -O 230 --ignore-warnings > /dev/null
-        ffmpeg -hwaccel mediacodec -i "$input_video" -vf "ass=$video_name.ass" -c:v h264_mediacodec -c:a copy -crf 15 -b:v 15M -profile:v high -v quiet -y "$video_name.mp4"
-        rm "$video_name.ass"
-    fi
-
-    # 移动视频文件和 XML 文件到 backup 文件夹
-    mkdir -p backup  # 确保 backup 文件夹存在
-    mv "$input_video" "backup"
-    mv "$input_XML" "backup"
+    
+    termux-wake-lock
+    sleep 290 # 略小于上传延迟
+    termux-wake-unlock
+    
     ```
