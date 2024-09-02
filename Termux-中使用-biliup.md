@@ -1,4 +1,4 @@
-### 注意事项
+## 注意事项
 
 - 安卓版本大于等于 7
 - Termux 和安卓 10 的兼容性和解决办法：[参考链接](https://github.com/termux/termux-packages/wiki/Termux-and-Android-10)
@@ -7,7 +7,7 @@
     - 各厂商的系统不同，请自行测试处理。  
     - 在安卓 13 上未遇到杀后台的情况。
 
-### 安装 Termux
+## 安装 Termux
 
 1. 在 GitHub 上下载最新版 Termux 并安装：[下载链接](https://github.com/termux/termux-app/releases)
     - 将 Termux 的电池优化设置为不受限制。
@@ -48,7 +48,7 @@
     - 8022 是默认端口，ip 换成上面查到的手机 IP 地址。
 - 现在可以在电脑上敲命令了。
 
-### 安装 biliup
+## 安装 biliup
 
 1. 安装以下软件：
     ```
@@ -79,7 +79,7 @@
     - 需保证 GitHub 的连接速度，否则需要很长时间。
     - quickjs 为录制斗鱼平台必需的js解释器。
 
-### 设置 biliup 自启动
+## 设置 biliup 自启动
 
 1. 创建一个自启动服务，命名为 biliup：
     ```
@@ -115,9 +115,9 @@
         ```
 5. 自行在 webui 中配置 biliup。
 
-### 在分段后处理中压制弹幕
+## 在分段后处理中压制弹幕
 参见[弹幕压制](https://github.com/biliup/biliup/wiki/%E5%BC%B9%E5%B9%95%E5%8E%8B%E5%88%B6)
-### 安卓系统休眠问题
+## 安卓系统休眠问题
 * 安卓系统会在锁屏并且无网络活动后一段时间进入休眠，AP处理器关闭，导致无法执行部分任务。
 
   具体表现为：
