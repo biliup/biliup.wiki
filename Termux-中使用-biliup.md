@@ -58,21 +58,11 @@
     ```
     pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple
     ```
-3. clang 18.1.5 不支持 -fopenmp-implicit-rpath，导致部分依赖[编译失败](https://github.com/termux/termux-packages/issues/20039)，临时解决办法：
+3. termux 版 aiohttp 版本号高于3.9.5会导致无法显示已登录B站账号：
     ```
-    _file="$(find $PREFIX/lib/python3.11 -name "_sysconfigdata*.py")"
-    rm -rf $PREFIX/lib/python3.11/__pycache__
-    cp $_file "$_file".backup
-    sed -i 's|-fno-openmp-implicit-rpath||g' "$_file"
+    pip install aiohttp==3.9.5
     ```
-4. Termux 上编译 pycares 4.4.0 报错([下个版本修复](https://github.com/saghul/pycares/pull/195))，临时解决办法：
-    ```
-    wget https://files.pythonhosted.org/packages/1b/8f/daf60bbc06f4a3cd1cfb0ab807057151287df6f5c78f2e0d298acc9193ac/pycares-4.4.0.tar.gz
-    tar -xf pycares-4.4.0.tar.gz
-    sed -i s/'#define HAVE_GETSERVBYPORT_R 1'//g ./pycares-4.4.0/deps/build-config/config_android/ares_config.h
-    pip install ./pycares-4.4.0
-    ```
-5. 安装 biliup 和 quickjs ：
+4. 安装 biliup 和 quickjs ：
     ```
     pip install biliup quickjs
     ```
