@@ -11,7 +11,7 @@
 
 1. 在 GitHub 上下载最新版 Termux 并安装：[下载链接](https://github.com/termux/termux-app/releases)
     - 将 Termux 的电池优化设置为不受限制。
-2. 打开 Termux，提示安装 bootstrap，确认安装。
+2. 打开 Termux，等待自动完成安装 bootstrap。
 3. 获取存储权限：
     ```
     termux-setup-storage
@@ -25,12 +25,11 @@
     apt update && apt upgrade -y
     ```
     - 期间会遇到几次是否覆盖升级的提示，输入 y 并回车。
-    - 更新后，sources.list 会被覆盖，重新执行一遍换源。
 6. 安装 openssh 和 termux-services：
     ```
     pkg install openssh termux-services -y
     ```
-7. 设置密码：`passwd`，然后重启 termux。
+7. 设置密码：`passwd`，然后重启 Termux。
 8. 设置 sshd 自启动：
     ```
     sv-enable sshd
@@ -40,7 +39,7 @@
     ifconfig
     ```
     - 可以在 WLAN 中设置静态 IP 来固定 IP 地址。
-10. ssh 连接 termux，电脑打开终端或者 cmd：
+10. ssh 连接 Termux，电脑打开终端或者 cmd：
     ```
     ssh -p 8022 ip
     ```
@@ -49,7 +48,22 @@
 - 现在可以在电脑上敲命令了。
 
 ## 安装 biliup
-
+### 方法一：通过预编译文件安装（建议，耗时短）
+* 此方法仅支持 aarch64 架构 Android 7.0+ 系统
+1. 安装以下软件：
+    ```
+    pkg install libxml2 libxslt getconf python ffmpeg -y
+    ```
+2. pip 更换国内源：
+    ```
+    pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple
+    ```
+3. 安装 biliup ：
+    从 [Releases](https://github.com/biliup/biliup/releases) 下载 wheel 文件，复制到 Termux 的 ~ 目录（请勿修改下载的 wheel 文件名）
+    ```
+    pip install xxx.whl
+    ```
+### 方法二：本地编译安装（不建议，耗时很长）
 1. 安装以下软件：
     ```
     pkg install binutils libxml2 libxslt git wget getconf python rust ffmpeg -y
@@ -58,7 +72,7 @@
     ```
     pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple
     ```
-3. termux 版 aiohttp 版本号高于3.9.5会导致无法显示已登录B站账号：
+3. ~~Termux 版 aiohttp 版本号高于3.9.5会导致无法显示已登录B站账号~~：（ biliup 已限制此依赖版本）
     ```
     pip install aiohttp==3.9.5
     ```
