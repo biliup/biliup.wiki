@@ -72,7 +72,7 @@
     ```
     pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple
     ```
-3. ~~Termux 版 aiohttp 版本号高于3.9.5会导致无法显示已登录B站账号~~：（ biliup 已限制此依赖版本）
+3. Termux 版 aiohttp 版本号高于3.9.5会出现 DNS 故障：
     ```
     pip install aiohttp==3.9.5
     ```
