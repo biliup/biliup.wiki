@@ -47,49 +47,19 @@
     - 8022 是默认端口，ip 换成上面查到的手机 IP 地址。
 - 现在可以在电脑上敲命令了。
 
-## 安装 biliup
-### 方法一：通过预编译文件安装（建议，耗时短）
-* 此方法仅支持 aarch64 架构 Android 7.0+ 系统
-1. 安装以下软件：
-    ```
-    pkg install libxml2 libxslt getconf python ffmpeg -y
-    ```
-2. pip 更换国内源：
-    ```
-    pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple
-    ```
-3. 安装 biliup ：
-    从 [Releases](https://github.com/biliup/biliup/releases) 下载 wheel 文件，复制到 Termux 的 ~ 目录（请勿修改下载的 wheel 文件名）
-    ```
-    pip install xxx.whl
-    ```
-### 方法二：本地编译安装（不建议，耗时很长）
-1. 安装以下软件：
-    ```
-    pkg install binutils libxml2 libxslt git wget getconf python rust ffmpeg -y
-    ```
-2. pip 更换国内源：
-    ```
-    pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple
-    ```
-3. Termux 版 aiohttp 版本号高于3.9.5会出现 DNS 故障：
-    ```
-    pip install aiohttp==3.9.5
-    ```
-4. 安装 biliup 和 quickjs ：
-    ```
-    pip install biliup quickjs
-    ```
-    - 需保证 GitHub 的连接速度，否则需要很长时间。
-    - quickjs 为录制斗鱼平台必需的js解释器。
+## 下载并设置 biliup 自启动
 
-## 设置 biliup 自启动
-
-1. 创建一个自启动服务，命名为 biliup：
+1. 从 [Releases](https://github.com/biliup/biliup/releases) 下载 biliupR-*-aarch64-android.tar.xz，复制 biliup 到 /data/data/com.termux/files/home 文件夹 (Termux 默认工作目录)
+    - 请使用`cp`命令复制文件到 /data/data/com.termux/files/home，否则面临文件权限问题。
+2. 修改文件权限：
+    ```
+    chmod +x biliup
+    ```
+3. 创建一个自启动服务，命名为 biliup：
     ```
     mkdir -p $PREFIX/var/service/biliup
     ```
-2. 在子目录里创建一个 run 脚本：
+4. 在子目录里创建一个 run 脚本：
     ```
     nano $PREFIX/var/service/biliup/run
     ```
@@ -98,13 +68,13 @@
         ```
         #!/data/data/com.termux/files/usr/bin/sh
         cd ~
-        biliup
+        /data/data/com.termux/files/home/biliup server --auth
         ```
-3. 赋予脚本可执行权限：
+5. 赋予脚本可执行权限：
     ```
     chmod +x $PREFIX/var/service/biliup/run
     ```
-4. 将刚创建的服务设置为自启动：
+6. 将刚创建的服务设置为自启动：
     ```
     sv-enable biliup
     ```
@@ -117,7 +87,7 @@
         sv up <service>        # 启动服务
         sv status <service>    # 查看服务的运行状态
         ```
-5. 自行在 webui 中配置 biliup。
+7. 访问 WebUI：`http://127.0.0.1:19159`
 
 ## 在分段后处理中压制弹幕
 参见[弹幕压制](https://github.com/biliup/biliup/wiki/%E5%BC%B9%E5%B9%95%E5%8E%8B%E5%88%B6)
