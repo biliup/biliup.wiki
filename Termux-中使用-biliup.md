@@ -27,7 +27,7 @@
     - 期间会遇到几次是否覆盖升级的提示，输入 y 并回车。
 6. 安装 openssh 和 termux-services：
     ```
-    pkg install openssh termux-services -y
+    apt install openssh termux-services -y
     ```
 7. 设置密码：`passwd`，然后重启 Termux。
 8. 设置 sshd 自启动：
